@@ -16,3 +16,12 @@ jobs:
         with:
           node-version: '22'
       - run: python3 .github/iap-audit.py
+
+      - name: Browser smoke tests
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          node .github/iap-browser-test.cjs
