@@ -131,10 +131,8 @@
   .iap-compact .gombok a {flex:1 1 120px; text-align:center !important;}
 }
 
-
 .iap-system .nav-inner{display:flex!important;flex-wrap:wrap;gap:4px}
 .iap-system .iap-mobile-bar,.iap-system .iap-mobile-panel{display:none!important}
-
 
 /* Egységes, 20%-os kicsinyítés a tablet további oldalain.
    A már elfogadott belépő- és gyűjtőoldalak mérete megmarad. */
