@@ -51,7 +51,16 @@ for(let i=1;i<=36;i++){
  let ch='';if(challenges[i])ch='<div class="iap-kihivas"><strong>⚡ IAP heti kihívás</strong>'+challenges[i][0]+'<br><button type="button" onclick="this.parentElement.classList.toggle(\'nyitott\')">Megoldás mutatása</button><div class="valasz">'+challenges[i][1]+'</div></div>';
  d.innerHTML='<div class="het-szam">'+n+'</div><div class="het-tartalom"><h3>'+i+'. hét – '+title+'</h3><p>Tananyagegység: Villamos munka felmérése – alapszerelés</p><div class="gombok">'+buttons+'</div>'+qr+ch+'</div>';holder.appendChild(d);
 }
-function schoolWeek(d=new Date()){const start=new Date(2026,8,1),end=new Date(2027,5,15);if(d<start)return 1;if(d>end)return 36;const breaks=[[new Date(2026,9,23),new Date(2026,10,1)],[new Date(2026,11,19),new Date(2027,0,3)],[new Date(2027,2,25),new Date(2027,3,4)]];let n=0,cur=new Date(start);while(cur<=d){const day=cur.getDay(),inBreak=breaks.some(([a,b])=>cur>=a&&cur<=b);if(day===1&&!inBreak)n++;cur.setDate(cur.getDate()+1)}return Math.max(1,Math.min(36,n||1))}
+function schoolWeek(d=new Date()){
+  const start=new Date(2026,8,1,12),end=new Date(2027,5,15,12);
+  const breaks=[[new Date(2026,9,23,12),new Date(2026,10,1,12)],[new Date(2026,11,19,12),new Date(2027,0,3,12)],[new Date(2027,2,25,12),new Date(2027,3,4,12)]];
+  if(d<start)return 1;if(d>end)return 36;
+  const norm=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate(),12),mon=x=>{x=norm(x);const n=x.getDay();x.setDate(x.getDate()-(n===0?6:n-1));return x};
+  const hasTeaching=m=>{for(let i=0;i<5;i++){const x=new Date(m);x.setDate(x.getDate()+i);if(x>=start&&x<=end&&!breaks.some(([a,b])=>x>=a&&x<=b))return true}return false};
+  const target=mon(d);let cur=mon(start),n=0;
+  while(cur<=target){if(hasTeaching(cur))n++;if(cur.getTime()===target.getTime())return Math.max(1,Math.min(36,n));cur.setDate(cur.getDate()+7)}
+  return 1;
+}
 const w=schoolWeek(),target=document.getElementById('het'+w);if(target)target.classList.add('aktualis');const b=document.createElement('a');b.className='aktualis-gomb';b.href='#het'+w;b.innerHTML='↘ Aktuális hét <strong>'+w+'.</strong>';document.body.appendChild(b);
 </script>
 </body>
