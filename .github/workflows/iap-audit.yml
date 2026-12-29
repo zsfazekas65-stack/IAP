@@ -1,0 +1,42 @@
+name: IAP syntax and link audit
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [karbantartas-2026-12-29, main]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 .github/iap-audit.py
+
+      - name: Browser smoke tests
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          node .github/iap-browser-test.cjs
+      - name: Capture visual comparison
+        run: |
+          git fetch --depth=1 origin main
+          git worktree add --detach /tmp/iap-original FETCH_HEAD
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          first=$!
+          python3 -m http.server 8766 --bind 127.0.0.1 --directory /tmp/iap-original &
+          second=$!
+          trap 'kill "$first" "$second" || true' EXIT
+          node .github/iap-visual.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iap-visual-comparison
+          path: visual-comparison/

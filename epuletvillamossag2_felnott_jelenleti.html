@@ -45,13 +45,22 @@ for(let i=1;i<=36;i++){
  const d=document.createElement('div');d.className='het';d.id='het'+i;
  const n=String(i).padStart(2,'0'),title=topics[i]||'Tartalom később kerül feltöltésre.';
  let buttons='<span class="hamarosan">📖 Tananyag</span><span class="hamarosan">📊 Bemutató</span><span class="hamarosan">✓ Feladat</span><span class="hamarosan">🧪 Gyakorlat</span>';
- if(i<=36){buttons='<a href="https://zsfazekas65-stack.github.io/IAP/tananyagok/epuletvillamossag2_felnott/jelenleti/'+n+'_het.pdf" target="_blank">📖 Tananyag</a><a href="https://zsfazekas65-stack.github.io/IAP/ppt/epuletvillamossag2_felnott/jelenleti/'+n+'_het.pptx">📊 Bemutató</a><a class="feladat-gomb" href="https://zsfazekas65-stack.github.io/IAP/feladatok/epuletvillamossag2_felnott/jelenleti/feladatok/'+n+'_het_feladat.pdf" target="_blank">✓ Feladat</a><a class="gyakorlat-gomb" href="https://zsfazekas65-stack.github.io/IAP/gyakorlatok/epuletvillamossag2_felnott/jelenleti/'+n+'_het_gyakorlat.pdf" target="_blank">🧪 Gyakorlat</a>';}
+ if(i<=36){buttons='<a href="tananyagok/epuletvillamossag2_felnott/jelenleti/'+n+'_het.pdf" target="_blank">📖 Tananyag</a><a href="ppt/epuletvillamossag2_felnott/jelenleti/'+n+'_het.pptx">📊 Bemutató</a><a class="feladat-gomb" href="feladatok/epuletvillamossag2_felnott/jelenleti/feladatok/'+n+'_het_feladat.pdf" target="_blank">✓ Feladat</a><a class="gyakorlat-gomb" href="gyakorlatok/epuletvillamossag2_felnott/jelenleti/'+n+'_het_gyakorlat.pdf" target="_blank">🧪 Gyakorlat</a>';}
  let qr='';
  if(i===12){buttons+='<a class="qr-gomb" href="#" onclick="document.getElementById(\'qrpanel12\').classList.toggle(\'nyitott\');return false;">▦ QR-kódok</a>';qr='<div class="qr-panel" id="qrpanel12"><div class="qr-racs"><div class="qr-kartya"><img src="qr/epuletvillamossag2_felnott/jelenleti/12_het_01.png" alt="12. hét – QR-kód"><h4>🎬 Oktatóvideó</h4><p>Kiegészítő videó a 12. heti tananyaghoz</p><a href="https://www.youtube.com/watch?v=Z_TNlmO2Zh8" target="_blank" rel="noopener">Megnyitás</a></div></div></div>';}
  let ch='';if(challenges[i])ch='<div class="iap-kihivas"><strong>⚡ IAP heti kihívás</strong>'+challenges[i][0]+'<br><button type="button" onclick="this.parentElement.classList.toggle(\'nyitott\')">Megoldás mutatása</button><div class="valasz">'+challenges[i][1]+'</div></div>';
  d.innerHTML='<div class="het-szam">'+n+'</div><div class="het-tartalom"><h3>'+i+'. hét – '+title+'</h3><p>Tananyagegység: Villamos munka felmérése – alapszerelés</p><div class="gombok">'+buttons+'</div>'+qr+ch+'</div>';holder.appendChild(d);
 }
-function schoolWeek(d=new Date()){const start=new Date(2026,8,1),end=new Date(2027,5,15);if(d<start)return 1;if(d>end)return 36;const breaks=[[new Date(2026,9,23),new Date(2026,10,1)],[new Date(2026,11,19),new Date(2027,0,3)],[new Date(2027,2,25),new Date(2027,3,4)]];let n=0,cur=new Date(start);while(cur<=d){const day=cur.getDay(),inBreak=breaks.some(([a,b])=>cur>=a&&cur<=b);if(day===1&&!inBreak)n++;cur.setDate(cur.getDate()+1)}return Math.max(1,Math.min(36,n||1))}
+function schoolWeek(d=new Date()){
+  const start=new Date(2026,8,1,12),end=new Date(2027,5,15,12);
+  const breaks=[[new Date(2026,9,23,12),new Date(2026,10,1,12)],[new Date(2026,11,19,12),new Date(2027,0,3,12)],[new Date(2027,2,25,12),new Date(2027,3,4,12)]];
+  if(d<start)return 1;if(d>end)return 36;
+  const norm=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate(),12),mon=x=>{x=norm(x);const n=x.getDay();x.setDate(x.getDate()-(n===0?6:n-1));return x};
+  const hasTeaching=m=>{for(let i=0;i<5;i++){const x=new Date(m);x.setDate(x.getDate()+i);if(x>=start&&x<=end&&!breaks.some(([a,b])=>x>=a&&x<=b))return true}return false};
+  const target=mon(d);let cur=mon(start),n=0;
+  while(cur<=target){if(hasTeaching(cur))n++;if(cur.getTime()===target.getTime())return Math.max(1,Math.min(36,n));cur.setDate(cur.getDate()+7)}
+  return 1;
+}
 const w=schoolWeek(),target=document.getElementById('het'+w);if(target)target.classList.add('aktualis');const b=document.createElement('a');b.className='aktualis-gomb';b.href='#het'+w;b.innerHTML='↘ Aktuális hét <strong>'+w+'.</strong>';document.body.appendChild(b);
 </script>
 </body>
