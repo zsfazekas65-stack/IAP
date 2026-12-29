@@ -51,7 +51,7 @@ main{max-width:1180px;padding:38px 24px 70px}
 .gombok a.gyakorlat-gomb:before{background:#23749d}
 .gombok a.moodle-gomb{background:linear-gradient(180deg,#f7e8cf,#edd1a5)!important;border-color:#d3a363!important;color:#7d4b10!important}
 .gombok a.moodle-gomb:before{background:#c9832c;box-shadow:0 0 0 3px rgba(201,131,44,.12)}
-.gombok a.hamarosan{filter:grayscale(.6);opacity:.5!important;box-shadow:none!important}
+.gombok a.hamarosan,.gombok a[aria-disabled="true"]{filter:grayscale(.6);opacity:.5!important;box-shadow:none!important;pointer-events:none;cursor:default;transform:none!important}
 @media(max-width:900px){.plc-nav{grid-template-columns:repeat(2,1fr)}body>nav{overflow-x:auto;white-space:nowrap}body>nav a{margin:0}.tantargy-fejlec:after{display:none}}
 @media(max-width:600px){main{padding:25px 14px 55px}.tantargy-fejlec{padding:22px 22px 22px 27px}.plc-nav{grid-template-columns:1fr}.het{display:block}.het-szam{min-height:58px;width:100%;font-size:25px}.het-tartalom{padding:19px}.gombok{display:grid;grid-template-columns:1fr 1fr}.gombok a{width:100%;text-align:center}body>header:after{font-size:64px}.blokk>h2:after{display:none}}
 @media(max-width:390px){.gombok{grid-template-columns:1fr}}
