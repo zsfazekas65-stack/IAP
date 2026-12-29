@@ -21,6 +21,22 @@ const assert = require('node:assert/strict');
         } catch(e) { failures++; console.error('FAIL',viewport.width,file,e.message); }
         finally {page.off('pageerror',listener);}
       }
+      try {
+        await page.goto('http://127.0.0.1:8765/index.html');
+        await page.locator('a.student').click();
+        assert(page.url().endsWith('/tanulo.html'));
+        await page.locator('a.subject[href="plc.html"]').click();
+        assert(page.url().endsWith('/plc.html'));
+        assert.equal(await page.locator('.het').count(),36);
+        await page.goto('http://127.0.0.1:8765/oktato.html');
+        await page.locator('a[href="orarend.html"]').click();
+        assert(page.url().endsWith('/orarend.html'));
+        await page.goto('http://127.0.0.1:8765/versenyfelkeszites13.html');
+        assert.equal(await page.locator('a[aria-disabled="true"][href]').count(),0);
+        const pdf = await page.locator('a[href="ppt/versenyfelkeszites13/01_het.pdf"]').getAttribute('href');
+        assert((await page.request.get('http://127.0.0.1:8765/'+pdf)).ok());
+        console.log('PASS navigation and PDF',viewport.width);
+      } catch(e) { failures++; console.error('FAIL navigation',viewport.width,e.message); }
       await page.close();
     }
   } finally { await browser.close(); }
